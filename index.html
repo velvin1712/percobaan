@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kalkulator & Pencari Video</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, Helvetica, sans-serif;
+      background: linear-gradient(135deg, #0f172a, #2563eb);
+      color: #0f172a;
+    }
+    .container {
+      max-width: 1200px;
+      margin: 40px auto;
+      background: #fff;
+      padding: 24px;
+      border-radius: 16px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+    }
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+    }
+    .menu {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .menu button {
+      border: none;
+      padding: 10px 14px;
+      border-radius: 8px;
+      background: #e2e8f0;
+      cursor: pointer;
+      font-weight: bold;
+    }
+    .menu button.active {
+      background: #2563eb;
+      color: white;
+    }
+    .panel {
+      display: none;
+      margin-top: 16px;
+    }
+    .panel.active {
+      display: block;
+    }
+    .hero {
+      text-align: center;
+      padding: 20px 10px 30px;
+    }
+    .hero h1 { margin-bottom: 10px; font-size: 2rem; }
+    .hero p { color: #475569; font-size: 1rem; }
+    .card {
+      background: #f8fafc;
+      padding: 20px;
+      border-radius: 12px;
+      border: 1px solid #e2e8f0;
+    }
+    .display {
+      width: 100%;
+      padding: 12px;
+      font-size: 24px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      margin-bottom: 12px;
+      text-align: right;
+      box-sizing: border-box;
+    }
+    .buttons {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+    }
+    .btn {
+      padding: 14px;
+      border: none;
+      border-radius: 8px;
+      background: #2563eb;
+      color: white;
+      font-size: 18px;
+      cursor: pointer;
+    }
+    .btn:hover { background: #1d4ed8; }
+    .btn.equal { background: #10b981; }
+    .btn.equal:hover { background: #059669; }
+    .btn.clear { background: #ef4444; }
+    .btn.clear:hover { background: #dc2626; }
+    .video-box {
+      margin-top: 12px;
+      border-radius: 12px;
+      overflow: hidden;
+      height: 360px;
+    }
+    .video-box iframe {
+      width: 100%;
+      height: 100%;
+      border: 0;
+    }
+    .search-row {
+      display: flex;
+      gap: 10px;
+      margin-top: 12px;
+      flex-wrap: wrap;
+    }
+    input[type="text"] {
+      flex: 1;
+      min-width: 220px;
+      padding: 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+    }
+    button[type="button"] {
+      padding: 12px 16px;
+      border: none;
+      border-radius: 8px;
+      background: #10b981;
+      color: white;
+      cursor: pointer;
+    }
+    @media (max-width: 700px) {
+      .video-box { height: 240px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="topbar">
+      <h2>Dashboard</h2>
+      <div class="menu">
+        <button class="menu-btn active" data-target="dashboard">Dashboard</button>
+        <button class="menu-btn" data-target="calculator">Calculator</button>
+        <button class="menu-btn" data-target="youtube">YouTube</button>
+      </div>
+    </div>
+
+    <section class="panel active" id="dashboard">
+      <div class="hero">
+        <h1>Selamat datang di web kami</h1>
+        <p>Di sini Anda bisa melihat dashboard, menggunakan kalkulator, dan menonton video YouTube tanpa pindah halaman.</p>
+      </div>
+    </section>
+
+    <section class="panel" id="calculator">
+      <div class="card">
+        <h2>Kalkulator</h2>
+        <input id="display" class="display" value="0" readonly />
+        <div class="buttons">
+          <button class="btn" data-value="7">7</button>
+          <button class="btn" data-value="8">8</button>
+          <button class="btn" data-value="9">9</button>
+          <button class="btn" data-value="/">÷</button>
+          <button class="btn" data-value="4">4</button>
+          <button class="btn" data-value="5">5</button>
+          <button class="btn" data-value="6">6</button>
+          <button class="btn" data-value="*">×</button>
+          <button class="btn" data-value="1">1</button>
+          <button class="btn" data-value="2">2</button>
+          <button class="btn" data-value="3">3</button>
+          <button class="btn" data-value="-">−</button>
+          <button class="btn" data-value="0">0</button>
+          <button class="btn" data-value=".">.</button>
+          <button class="btn equal" data-action="equal">=</button>
+          <button class="btn" data-value="+">+</button>
+          <button class="btn clear" data-action="clear">C</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel" id="youtube">
+      <div class="card">
+        <h2>YouTube</h2>
+        <p>Masukkan kata kunci untuk menampilkan video YouTube langsung di halaman ini.</p>
+        <div class="search-row">
+          <input type="text" id="videoQuery" placeholder="Contoh: Java tutorial" />
+          <button type="button" onclick="loadVideo()">Tampilkan Video</button>
+        </div>
+        <div class="video-box" id="videoBox">
+          <iframe id="videoFrame" src="https://www.youtube.com/embed/dQw4w9WgXcQ?rel=0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script src="auth-storage.js"></script>
+  <script src="verification.js"></script>
+  <script>
+    const display = document.getElementById('display');
+    const buttons = document.querySelectorAll('.btn');
+    let expression = '';
+
+    buttons.forEach((button) => {
+      button.addEventListener('click', () => {
+        const value = button.getAttribute('data-value');
+        const action = button.getAttribute('data-action');
+
+        if (action === 'clear') {
+          expression = '';
+          display.value = '0';
+        } else if (action === 'equal') {
+          try {
+            const result = Function('return ' + expression)();
+            display.value = Number.isFinite(result) ? result : 'Error';
+            expression = String(result);
+          } catch (e) {
+            display.value = 'Error';
+            expression = '';
+          }
+        } else {
+          expression += value;
+          display.value = expression;
+        }
+      });
+    });
+
+    document.querySelectorAll('.menu-btn').forEach((button) => {
+      button.addEventListener('click', () => {
+        document.querySelectorAll('.menu-btn').forEach((btn) => btn.classList.remove('active'));
+        document.querySelectorAll('.panel').forEach((panel) => panel.classList.remove('active'));
+        button.classList.add('active');
+        document.getElementById(button.getAttribute('data-target')).classList.add('active');
+      });
+    });
+
+    function loadVideo() {
+      const query = document.getElementById('videoQuery').value.trim();
+      if (!query) {
+        alert('Masukkan kata kunci terlebih dahulu');
+        return;
+      }
+      const url = 'https://www.youtube.com/embed/?listType=search&list=' + encodeURIComponent(query);
+      document.getElementById('videoFrame').src = url;
+    }
+
+    function showAuthForm() {
+      const currentUser = sessionStorage.getItem('secure-web-current-user');
+      if (currentUser) {
+        return;
+      }
+
+      const authHtml = `
+        <div style="max-width:420px;margin:40px auto;background:#fff;padding:24px;border-radius:12px;box-shadow:0 10px 25px rgba(0,0,0,0.15);">
+          <h3>Login / Daftar</h3>
+          <div style="display:grid;gap:10px;">
+            <input id="authEmail" type="email" placeholder="Email" style="padding:10px;border:1px solid #cbd5e1;border-radius:8px;" />
+            <input id="authPassword" type="password" placeholder="Password" style="padding:10px;border:1px solid #cbd5e1;border-radius:8px;" />
+            <button onclick="registerOrLogin()" style="padding:10px;border:none;border-radius:8px;background:#2563eb;color:#fff;cursor:pointer;">Masuk / Daftar</button>
+          </div>
+        </div>
+      `;
+
+      document.body.innerHTML = authHtml;
+    }
+
+    function registerOrLogin() {
+      const email = document.getElementById('authEmail').value;
+      const password = document.getElementById('authPassword').value;
+      const normalizedEmail = String(email || '').trim().toLowerCase();
+      const normalizedPassword = String(password || '').trim();
+
+      const existingUsers = AuthStorage.loadUsers();
+      const existingUser = existingUsers.find((user) => user.email === normalizedEmail);
+
+      if (existingUser) {
+        const loginResult = AuthStorage.loginUser(normalizedEmail, normalizedPassword);
+        if (!loginResult.success) {
+          alert('Email sudah terdaftar, tetapi password salah.');
+          return;
+        }
+
+        const verification = Verification.createVerificationSession(normalizedEmail);
+        sessionStorage.setItem('secure-web-current-user', normalizedEmail);
+        sessionStorage.setItem('secure-web-verification-code', verification.code);
+        sessionStorage.setItem('secure-web-verification-email', normalizedEmail);
+        alert('Login berhasil. Kode verifikasi akan dikirim ke ' + normalizedEmail);
+        showVerificationForm(normalizedEmail);
+        return;
+      }
+
+      const registerResult = AuthStorage.registerUser(normalizedEmail, normalizedPassword);
+      if (!registerResult.success) {
+        alert(registerResult.message);
+        return;
+      }
+
+      const loginResult = AuthStorage.loginUser(normalizedEmail, normalizedPassword);
+      if (!loginResult.success) {
+        alert(loginResult.message);
+        return;
+      }
+
+      const verification = Verification.createVerificationSession(normalizedEmail);
+      sessionStorage.setItem('secure-web-current-user', normalizedEmail);
+      sessionStorage.setItem('secure-web-verification-code', verification.code);
+      sessionStorage.setItem('secure-web-verification-email', normalizedEmail);
+      alert('Akun dibuat. Kode verifikasi akan dikirim ke ' + normalizedEmail);
+      showVerificationForm(normalizedEmail);
+    }
+
+    function showVerificationForm(email) {
+      const code = sessionStorage.getItem('secure-web-verification-code') || 'Tidak tersedia';
+      const formHtml = `
+        <div style="max-width:420px;margin:40px auto;background:#fff;padding:24px;border-radius:12px;box-shadow:0 10px 25px rgba(0,0,0,0.15);">
+          <h3>Verifikasi Kunci</h3>
+          <p>Kode verifikasi akan dikirim ke email pendaftar:</p>
+          <p><strong>${email}</strong></p>
+          <p><strong>Kode Anda:</strong> <span id="verificationCodeText">${code}</span></p>
+          <input id="verificationCode" placeholder="Masukkan kunci" style="width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:8px;box-sizing:border-box;" />
+          <div style="display:flex;gap:10px;margin-top:10px;flex-wrap:wrap;">
+            <button onclick="verifyCodeNow('${email}')" style="padding:10px;border:none;border-radius:8px;background:#10b981;color:#fff;cursor:pointer;">Verifikasi</button>
+            <button onclick="copyVerificationCode()" style="padding:10px;border:none;border-radius:8px;background:#2563eb;color:#fff;cursor:pointer;">Salin Kode</button>
+            <button onclick="sendVerificationCodeToEmail('${email}')" style="padding:10px;border:none;border-radius:8px;background:#0f766e;color:#fff;cursor:pointer;">Kirim ke Email</button>
+          </div>
+        </div>
+      `;
+      document.body.innerHTML = formHtml;
+    }
+
+    function copyVerificationCode() {
+      const code = sessionStorage.getItem('secure-web-verification-code');
+      if (!code) {
+        alert('Kode verifikasi belum tersedia.');
+        return;
+      }
+      navigator.clipboard.writeText(code).then(() => {
+        alert('Kode berhasil disalin.');
+      }).catch(() => {
+        alert('Gagal menyalin kode.');
+      });
+    }
+
+    function sendVerificationCodeToEmail(email) {
+      const code = sessionStorage.getItem('secure-web-verification-code');
+      if (!code) {
+        alert('Kode verifikasi belum tersedia.');
+        return;
+      }
+      Verification.sendVerificationEmail(email, code);
+    }
+
+    function verifyCodeNow(email) {
+      const code = document.getElementById('verificationCode').value;
+      const result = Verification.verifyCode(email, code);
+      if (!result.success) {
+        alert(result.message);
+        return;
+      }
+      alert('Verifikasi berhasil. Anda bisa membuka web.');
+      location.reload();
+    }
+
+    const currentUser = sessionStorage.getItem('secure-web-current-user');
+    if (!currentUser) {
+      showAuthForm();
+    }
+  </script>
+</body>
+</html>
